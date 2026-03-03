@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用好AI的第一步：停止使用ChatGPT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =============================================
+           VIEWPORT FITTING: MANDATORY
+           ============================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* =============================================
+           DESIGN TOKENS — Bold Signal
+           ============================================= */
+        :root {
+            --bg:          #1a1a1a;
+            --bg-grad:     linear-gradient(140deg, #1a1a1a 0%, #2a2a2a 55%, #1a1a1a 100%);
+            --orange:      #FF5722;
+            --teal:        #00BCD4;
+            --yellow:      #FFD600;
+            --white:       #ffffff;
+            --muted:       rgba(255,255,255,0.55);
+            --border:      rgba(255,255,255,0.07);
+            --on-card:     #1a1a1a;
+
+            --title:  clamp(2rem,   6.5vw, 5.5rem);
+            --h2:     clamp(1.35rem, 3.5vw, 2.75rem);
+            --h3:     clamp(1.05rem, 2.2vw, 1.75rem);
+            --body:   clamp(0.8rem,  1.5vw, 1.1rem);
+            --small:  clamp(0.62rem, 1vw,   0.82rem);
+            --pad:    clamp(1.5rem,  4vw,   4rem);
+            --gap:    clamp(0.65rem, 1.8vw, 1.4rem);
+        }
+
+        @media (max-height: 700px) {
+            :root {
+                --pad:   clamp(1rem, 3vw, 2.5rem);
+                --gap:   clamp(0.45rem, 1.3vw, 0.9rem);
+                --title: clamp(1.5rem, 5.5vw, 3.5rem);
+                --h2:    clamp(1.1rem, 3vw, 2.2rem);
+                --h3:    clamp(0.9rem, 1.8vw, 1.4rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            :root {
+                --pad:   clamp(0.75rem, 2.5vw, 1.75rem);
+                --title: clamp(1.2rem, 4.5vw, 2.5rem);
+                --body:  clamp(0.68rem, 1.2vw, 0.9rem);
+            }
+            .nav-dots, .kbd-hint { display: none !important; }
+        }
+
+        @media (max-height: 500px) {
+            :root {
+                --pad:   clamp(0.4rem, 2vw, 1rem);
+                --title: clamp(1rem, 3.5vw, 1.8rem);
+                --body:  clamp(0.62rem, 1vw, 0.82rem);
+            }
+        }
+
+        /* =============================================
+           BASE
+           ============================================= */
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* =============================================
+           NAVIGATION
+           ============================================= */
+        .nav-dots {
+            position: fixed;
+            right: clamp(0.75rem, 2vw, 1.25rem);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .nav-dot.active {
+            background: var(--orange);
+            transform: scale(1.6);
+        }
+
+        .kbd-hint {
+            position: fixed;
+            bottom: clamp(0.75rem, 2vh, 1.25rem);
+            right: clamp(1rem, 2.5vw, 2rem);
+            color: rgba(255,255,255,0.25);
+            font-size: var(--small);
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        /* =============================================
+           SHARED PRIMITIVES
+           ============================================= */
+        .ghost-num {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(5rem, 18vw, 14rem);
+            color: rgba(255,255,255,0.045);
+            line-height: 1;
+            letter-spacing: -0.04em;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .label {
+            font-size: var(--small);
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--orange);
+            margin-bottom: clamp(0.4rem, 1.2vh, 0.8rem);
+        }
+
+        .label.teal  { color: var(--teal); }
+        .label.white { color: var(--muted); }
+
+        h1, h2, h3 {
+            font-family: 'Archivo Black', sans-serif;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        strong { color: var(--white); font-weight: 600; }
+        code   { font-family: monospace; color: var(--orange); font-size: 0.9em; }
+
+        /* =============================================
+           ANIMATIONS
+           ============================================= */
+        .slide .a1,
+        .slide .a2,
+        .slide .a3,
+        .slide .a4,
+        .slide .a5,
+        .slide .a6 {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+
+        .slide.active .a1 { animation: up 0.55s ease both 0.05s; }
+        .slide.active .a2 { animation: up 0.55s ease both 0.18s; }
+        .slide.active .a3 { animation: up 0.55s ease both 0.31s; }
+        .slide.active .a4 { animation: up 0.55s ease both 0.44s; }
+        .slide.active .a5 { animation: up 0.55s ease both 0.57s; }
+        .slide.active .a6 { animation: up 0.55s ease both 0.70s; }
+
+        @keyframes up {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slide .a1, .slide .a2, .slide .a3,
+            .slide .a4, .slide .a5, .slide .a6 {
+                opacity: 1; transform: none; animation: none;
+            }
+        }
+
+
+        /* =============================================
+           SLIDE 1 — COVER
+           ============================================= */
+        #s1 { background: var(--bg-grad); }
+
+        .cover {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: var(--pad);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover-grid {
+            position: absolute;
+            inset: 0 0 0 55%;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+            background-size: clamp(1.8rem, 3.5vw, 3.2rem) clamp(1.8rem, 3.5vw, 3.2rem);
+            pointer-events: none;
+        }
+
+        .cover-glow {
+            position: absolute;
+            top: -20%;
+            right: -5%;
+            width: clamp(20rem, 55vw, 55rem);
+            height: clamp(20rem, 55vw, 55rem);
+            background: radial-gradient(ellipse, rgba(255,87,34,0.13) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .cover-eyebrow {
+            font-size: var(--small);
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: clamp(0.5rem, 1.5vh, 1rem);
+        }
+
+        .cover-h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2.8rem, 8vw, 8rem);
+            line-height: 0.93;
+            letter-spacing: -0.03em;
+            margin-bottom: clamp(1rem, 3vh, 2rem);
+        }
+
+        .cover-h1 .accent { color: var(--orange); display: block; }
+
+        .cover-sub {
+            font-size: var(--h3);
+            color: var(--muted);
+            max-width: 52ch;
+            line-height: 1.55;
+            margin-bottom: clamp(1.5rem, 4vh, 3rem);
+        }
+
+        .cover-byline {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .cover-bar {
+            width: 2.25rem;
+            height: 2px;
+            background: var(--orange);
+        }
+
+        .cover-author {
+            font-size: var(--small);
+            color: var(--muted);
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+
+
+        /* =============================================
+           SLIDE 2 — THE PROBLEM
+           ============================================= */
+        #s2 { background: var(--bg-grad); }
+
+        .split {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        .split-l {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .split-r {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-h2 {
+            font-size: var(--h2);
+            margin-bottom: clamp(0.75rem, 2vh, 1.4rem);
+        }
+
+        .body-text {
+            font-size: var(--body);
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .big-quote {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(1.3rem, 3.2vw, 3rem);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .big-quote .o { color: var(--orange); }
+
+
+        /* =============================================
+           SLIDE 3 — 10× IMPACT
+           ============================================= */
+        #s3 { background: var(--bg-grad); }
+
+        .impact {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--pad);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .impact-num {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(7rem, 22vw, 20rem);
+            line-height: 0.82;
+            color: var(--orange);
+            letter-spacing: -0.04em;
+        }
+
+        .impact-h2 {
+            font-size: var(--h2);
+            margin-top: clamp(0.5rem, 1.5vh, 1.25rem);
+        }
+
+        .impact-cap {
+            font-size: var(--body);
+            color: var(--muted);
+            max-width: 48ch;
+            margin-top: clamp(0.6rem, 1.8vh, 1.2rem);
+            line-height: 1.6;
+        }
+
+
+        /* =============================================
+           SLIDE 4 — REAL EXAMPLE
+           ============================================= */
+        #s4 { background: var(--bg-grad); }
+
+        .example {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            overflow: hidden;
+        }
+
+        .example-l {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .example-r {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: var(--gap);
+            border-left: 1px solid var(--border);
+            background: rgba(255,255,255,0.018);
+        }
+
+        .time-badge {
+            display: inline-flex;
+            align-items: baseline;
+            background: var(--orange);
+            color: var(--on-card);
+            border-radius: 3px;
+            padding: clamp(0.3rem, 0.8vh, 0.6rem) clamp(0.6rem, 1.5vw, 1.1rem);
+            margin-bottom: clamp(0.5rem, 1.5vh, 1rem);
+            width: fit-content;
+        }
+
+        .time-badge-num {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2rem, 5vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        .time-badge-unit {
+            font-size: var(--h3);
+            font-weight: 600;
+            margin-left: 0.3em;
+        }
+
+        .tl-item {
+            display: flex;
+            gap: clamp(0.5rem, 1.2vw, 0.9rem);
+            align-items: flex-start;
+        }
+
+        .tl-dot {
+            width: clamp(0.45rem, 0.9vw, 0.65rem);
+            height: clamp(0.45rem, 0.9vw, 0.65rem);
+            border-radius: 50%;
+            background: var(--orange);
+            flex-shrink: 0;
+            margin-top: 0.4em;
+        }
+
+        .tl-text {
+            font-size: var(--body);
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+
+        /* =============================================
+           SLIDE 5 — THREE LAYERS
+           ============================================= */
+        #s5 { background: var(--bg-grad); }
+
+        .three-col {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: var(--pad);
+            overflow: hidden;
+        }
+
+        .three-col-head { margin-bottom: clamp(0.9rem, 2.5vh, 1.8rem); }
+
+        .three-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--gap);
+            flex: 1;
+            min-height: 0;
+        }
+
+        .layer-card {
+            background: rgba(255,255,255,0.035);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--orange);
+            padding: clamp(0.75rem, 2vw, 1.4rem);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 1vh, 0.65rem);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .layer-card.c2 { border-top-color: var(--teal); }
+        .layer-card.c3 { border-top-color: var(--yellow); }
+
+        .layer-n {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(1.8rem, 3.5vw, 3rem);
+            color: var(--orange);
+            line-height: 1;
+        }
+
+        .layer-n.c2 { color: var(--teal); }
+        .layer-n.c3 { color: var(--yellow); }
+
+        .layer-t {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: var(--h3);
+            line-height: 1.15;
+        }
+
+        .layer-d {
+            font-size: var(--body);
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+
+        /* =============================================
+           SLIDES 6–8 — LAYER DETAIL (split right = color)
+           ============================================= */
+        .detail {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        .detail-l {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .detail-r {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: var(--gap);
+            position: relative;
+            overflow: hidden;
+            background: var(--orange);
+        }
+
+        .detail-r.teal   { background: var(--teal); }
+        .detail-r.yellow { background: var(--yellow); }
+
+        .contrast-card {
+            background: rgba(0,0,0,0.12);
+            padding: clamp(0.5rem, 1.2vw, 0.9rem) clamp(0.6rem, 1.5vw, 1.1rem);
+            border-radius: 3px;
+        }
+
+        .contrast-lbl {
+            font-size: var(--small);
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(0,0,0,0.45);
+            margin-bottom: 0.3em;
+        }
+
+        .contrast-val {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: var(--h3);
+            color: var(--on-card);
+            line-height: 1.2;
+        }
+
+        .detail-ghost {
+            position: absolute;
+            bottom: calc(-1 * clamp(1rem, 3vw, 2rem));
+            right: calc(-1 * clamp(0.5rem, 1.5vw, 1rem));
+        }
+
+        .detail-body {
+            font-size: var(--body);
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: clamp(0.5rem, 1.5vh, 1rem);
+        }
+
+
+        /* =============================================
+           SLIDE 9 — FRAMEWORK 上中下三策
+           ============================================= */
+        #s9 { background: var(--bg-grad); }
+
+        .framework {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: var(--pad);
+            overflow: hidden;
+        }
+
+        .fw-head { margin-bottom: clamp(0.9rem, 2.5vh, 1.8rem); }
+
+        .fw-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--gap);
+            flex: 1;
+            min-height: 0;
+        }
+
+        .fw-card {
+            border: 1px solid var(--border);
+            padding: clamp(0.75rem, 2vw, 1.4rem);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 1vh, 0.65rem);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .fw-card.top {
+            border-color: var(--orange);
+            background: rgba(255,87,34,0.08);
+        }
+
+        .fw-card.mid { background: rgba(255,255,255,0.03); }
+        .fw-card.low { background: rgba(255,255,255,0.015); }
+
+        .fw-cn {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+            line-height: 0.95;
+            letter-spacing: -0.02em;
+        }
+
+        .fw-card.top .fw-cn { color: var(--orange); }
+        .fw-card.mid .fw-cn { color: rgba(255,255,255,0.5); }
+        .fw-card.low .fw-cn { color: rgba(255,255,255,0.22); }
+
+        .fw-name {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: var(--h3);
+            line-height: 1.15;
+        }
+
+        .fw-desc {
+            font-size: var(--body);
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+
+        /* =============================================
+           SLIDES 10–11 — PRACTICE
+           ============================================= */
+        .practice {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: var(--pad);
+            overflow: hidden;
+        }
+
+        .prac-head { margin-bottom: clamp(0.7rem, 2vh, 1.4rem); }
+
+        .prac-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--gap);
+            flex: 1;
+            min-height: 0;
+        }
+
+        .prac-card {
+            background: rgba(255,255,255,0.035);
+            border: 1px solid var(--border);
+            padding: clamp(0.75rem, 2vw, 1.4rem);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 1vh, 0.65rem);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .step-n {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(1.6rem, 3.5vw, 3rem);
+            color: var(--orange);
+            line-height: 1;
+        }
+
+        .step-title {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: var(--h3);
+            line-height: 1.15;
+        }
+
+        .step-body {
+            font-size: var(--body);
+            color: var(--muted);
+            line-height: 1.55;
+            flex: 1;
+        }
+
+        .step-hl {
+            background: rgba(255,87,34,0.1);
+            border-left: 3px solid var(--orange);
+            padding: clamp(0.28rem, 0.8vh, 0.5rem) clamp(0.5rem, 1.3vw, 0.75rem);
+            font-size: var(--body);
+            color: rgba(255,255,255,0.82);
+            line-height: 1.5;
+        }
+
+
+        /* =============================================
+           SLIDE 12 — THE SHIFT
+           ============================================= */
+        #s12 { background: var(--bg-grad); }
+
+        .shift {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .shift-before {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid var(--border);
+            opacity: 0.45;
+        }
+
+        .shift-after {
+            padding: var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .shift-arrow-wrap {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            width: clamp(2.2rem, 4.5vw, 3.8rem);
+            height: clamp(2.2rem, 4.5vw, 3.8rem);
+            background: var(--orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.9rem, 2vw, 1.5rem);
+            color: var(--on-card);
+            font-weight: 700;
+        }
+
+        .shift-lbl {
+            font-size: var(--small);
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: clamp(0.4rem, 1.2vh, 0.8rem);
+        }
+
+        .shift-lbl.o { color: var(--orange); }
+
+        .shift-h3 {
+            font-size: var(--h2);
+            margin-bottom: clamp(0.6rem, 1.8vh, 1.2rem);
+        }
+
+        .shift-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 1vh, 0.65rem);
+        }
+
+        .shift-item {
+            font-size: var(--body);
+            color: var(--muted);
+            display: flex;
+            gap: 0.55rem;
+            line-height: 1.5;
+        }
+
+        .shift-item::before { content: '—'; color: var(--orange); flex-shrink: 0; }
+        .shift-before .shift-item::before { color: rgba(255,255,255,0.25); }
+
+
+        /* =============================================
+           SLIDE 13 — CTA
+           ============================================= */
+        #s13 { background: var(--orange); }
+
+        .cta {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--pad);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-bg {
+            position: absolute;
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(8rem, 28vw, 26rem);
+            color: rgba(0,0,0,0.07);
+            white-space: nowrap;
+            letter-spacing: -0.04em;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .cta-h2 {
+            font-size: clamp(2rem, 6vw, 5.5rem);
+            color: var(--on-card);
+            line-height: 1;
+            letter-spacing: -0.03em;
+            position: relative;
+            z-index: 1;
+            margin-bottom: clamp(0.75rem, 2.5vh, 1.5rem);
+        }
+
+        .cta-body {
+            font-size: var(--h3);
+            color: rgba(26,26,26,0.68);
+            max-width: 48ch;
+            line-height: 1.55;
+            position: relative;
+            z-index: 1;
+            margin-bottom: clamp(1.2rem, 3.5vh, 2.5rem);
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: var(--on-card);
+            color: var(--orange);
+            font-family: 'Archivo Black', sans-serif;
+            font-size: var(--body);
+            padding: clamp(0.5rem, 1.4vh, 0.85rem) clamp(1.2rem, 3.5vw, 2.25rem);
+            border-radius: 3px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav Dots -->
+<nav class="nav-dots" aria-label="幻灯片导航">
+    <button class="nav-dot active" onclick="goTo(0)"></button>
+    <button class="nav-dot" onclick="goTo(1)"></button>
+    <button class="nav-dot" onclick="goTo(2)"></button>
+    <button class="nav-dot" onclick="goTo(3)"></button>
+    <button class="nav-dot" onclick="goTo(4)"></button>
+    <button class="nav-dot" onclick="goTo(5)"></button>
+    <button class="nav-dot" onclick="goTo(6)"></button>
+    <button class="nav-dot" onclick="goTo(7)"></button>
+    <button class="nav-dot" onclick="goTo(8)"></button>
+    <button class="nav-dot" onclick="goTo(9)"></button>
+    <button class="nav-dot" onclick="goTo(10)"></button>
+    <button class="nav-dot" onclick="goTo(11)"></button>
+    <button class="nav-dot" onclick="goTo(12)"></button>
+</nav>
+<div class="kbd-hint">↑ ↓ 键盘导航</div>
+
+
+<!-- ========================================================
+     SLIDE 1 — COVER
+     ======================================================== -->
+<section class="slide active" id="s1">
+    <div class="cover-grid" aria-hidden="true"></div>
+    <div class="cover-glow"  aria-hidden="true"></div>
+    <div class="cover">
+        <p class="cover-eyebrow a1">用好 AI 的第一步</p>
+        <h1 class="cover-h1 a2">
+            停止使用
+            <span class="accent">ChatGPT</span>
+        </h1>
+        <p class="cover-sub a3">大多数人用AI的方式，就像把汽车当马车开——相同的路线，相同的速度，只是换了个引擎。</p>
+        <div class="cover-byline a4">
+            <div class="cover-bar"></div>
+            <span class="cover-author">Yan Wang 鸭哥 · Superlinear Academy</span>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 2 — THE PROBLEM
+     ======================================================== -->
+<section class="slide" id="s2">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">02</div>
+    <div class="split">
+        <div class="split-l">
+            <p class="label a1">现状观察</p>
+            <h2 class="slide-h2 a2">2026年，大多数人<br>用AI的方式……<br>和两年前一样</h2>
+            <p class="body-text a3">打开聊天窗口，输入问题，等一个回答。<br><br>区别只是从 GPT-4o 换成了新版本，从免费换成了 Pro。<br><br>能用AI 和 用好AI，差的不是30%，而是<strong>10倍的量级</strong>。</p>
+        </div>
+        <div class="split-r">
+            <p class="big-quote a2">
+                就像汽车发明后<br>
+                把它<span class="o">当马车</span>用：<br><br>
+                同样的路线<br>
+                同样的速度<br>
+                只是换了个引擎
+            </p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 3 — 10× IMPACT
+     ======================================================== -->
+<section class="slide" id="s3">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">03</div>
+    <div class="impact">
+        <div class="impact-num a1">10×</div>
+        <h2 class="impact-h2 a2">能用AI 与 用好AI 之间的差距</h2>
+        <p class="impact-cap a3">这不是工具的差距，而是<strong>认知</strong>的差距。重度使用 ChatGPT ≠ 进入了 AI 阵营，可以高枕无忧。</p>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 4 — REAL EXAMPLE
+     ======================================================== -->
+<section class="slide" id="s4">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">04</div>
+    <div class="example">
+        <div class="example-l">
+            <p class="label a1">真实案例</p>
+            <div class="time-badge a2">
+                <span class="time-badge-num">45</span>
+                <span class="time-badge-unit">分钟</span>
+            </div>
+            <h2 class="slide-h2 a3">AI 自主完成<br>完整算法改进循环</h2>
+            <p class="body-text a4">我的角色只是<strong>定方向 + 审结果</strong>。<br><br>用 ChatGPT 做同一件事？<br>保守估计时间多 <strong>5–10 倍</strong>。</p>
+        </div>
+        <div class="example-r">
+            <p class="label a2">AI 自主执行的完整循环</p>
+            <div class="tl-item a3"><div class="tl-dot"></div><p class="tl-text">分析会议讨论方向与失败 case</p></div>
+            <div class="tl-item a3"><div class="tl-dot"></div><p class="tl-text">设计改进方案并实现</p></div>
+            <div class="tl-item a4"><div class="tl-dot"></div><p class="tl-text">跑测试，发现问题，定位原因</p></div>
+            <div class="tl-item a4"><div class="tl-dot"></div><p class="tl-text">修复，再验证</p></div>
+            <div class="tl-item a5"><div class="tl-dot"></div><p class="tl-text"><strong>所有失败 case 全部修复</strong> ✓</p></div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 5 — THREE LAYERS OVERVIEW
+     ======================================================== -->
+<section class="slide" id="s5">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">05</div>
+    <div class="three-col">
+        <div class="three-col-head">
+            <p class="label a1">10倍差距的根源</p>
+            <h2 class="slide-h2 a2">为什么聊天窗口是天花板</h2>
+        </div>
+        <div class="three-grid">
+            <div class="layer-card a3">
+                <div class="layer-n">01</div>
+                <div class="layer-t">反馈闭环</div>
+                <div class="layer-d">ChatGPT 是开环的——它不知道自己错了。给AI一个闭环，可靠性有质的提升。</div>
+            </div>
+            <div class="layer-card c2 a4">
+                <div class="layer-n c2">02</div>
+                <div class="layer-t">上下文供给</div>
+                <div class="layer-d">AI 输出质量的瓶颈，很多时候在于它能看到多少相关上下文，而非模型有多聪明。</div>
+            </div>
+            <div class="layer-card c3 a5">
+                <div class="layer-n c3">03</div>
+                <div class="layer-t">资产积累</div>
+                <div class="layer-d">ChatGPT 是消耗型的，每次归零。Cursor 是投资型的，持续复利，越用越懂你。</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 6 — LAYER 1: FEEDBACK LOOP
+     ======================================================== -->
+<section class="slide" id="s6">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">06</div>
+    <div class="detail">
+        <div class="detail-l">
+            <p class="label a1">第一层</p>
+            <h2 class="slide-h2 a2">反馈闭环</h2>
+            <p class="detail-body a3">在 ChatGPT 里，<strong>你</strong>是反馈闭环中的人型工具人：AI 产出，你验证，你搬运，AI 再改。</p>
+            <p class="detail-body a4">Cursor 接入了你的执行环境——写完代码直接跑，看到报错自己改，改完再跑。<br><strong>AI 从顾问变成了员工。</strong></p>
+        </div>
+        <div class="detail-r">
+            <div class="contrast-card a3">
+                <div class="contrast-lbl">ChatGPT（开环）</div>
+                <div class="contrast-val">说完就走<br>犯错浑然不觉</div>
+            </div>
+            <div class="contrast-card a4">
+                <div class="contrast-lbl">Cursor（闭环）</div>
+                <div class="contrast-val">自己验收<br>发现问题就返工</div>
+            </div>
+            <div class="detail-ghost ghost-num" aria-hidden="true">01</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 7 — LAYER 2: CONTEXT
+     ======================================================== -->
+<section class="slide" id="s7">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">07</div>
+    <div class="detail">
+        <div class="detail-l">
+            <p class="label a1">第二层</p>
+            <h2 class="slide-h2 a2">上下文供给</h2>
+            <p class="detail-body a3">AI 输出质量的瓶颈，不是模型有多聪明，而是它能看到多少<strong>相关上下文</strong>。</p>
+            <p class="detail-body a4">在 Cursor 里直接 <code>@</code> 几个内部文档和会议记录，AI 立刻有了完整上下文——哪怕搜索能力弱一点，结果也更贴合、速度更快。</p>
+        </div>
+        <div class="detail-r teal">
+            <div class="contrast-card a3">
+                <div class="contrast-lbl">Deep Research</div>
+                <div class="contrast-val">花很长时间<br>交代背景信息</div>
+            </div>
+            <div class="contrast-card a4">
+                <div class="contrast-lbl">Cursor + @ 引用</div>
+                <div class="contrast-val">直接给完整上下文<br>结果更贴合更快</div>
+            </div>
+            <div class="detail-ghost ghost-num" aria-hidden="true">02</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 8 — LAYER 3: ASSET ACCUMULATION
+     ======================================================== -->
+<section class="slide" id="s8">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">08</div>
+    <div class="detail">
+        <div class="detail-l">
+            <p class="label a1">第三层</p>
+            <h2 class="slide-h2 a2">资产积累</h2>
+            <p class="detail-body a3">ChatGPT 是<strong>消耗型</strong>的——投入时间，得到答案，用完就没了，每次从零开始。</p>
+            <p class="detail-body a4">Cursor 是<strong>投资型</strong>的——用到的文档放进来，AI 犯的错写成规则，团队惯例让 AI 也知道。一次性投入，收益持久。</p>
+        </div>
+        <div class="detail-r yellow">
+            <div class="contrast-card a3">
+                <div class="contrast-lbl">ChatGPT</div>
+                <div class="contrast-val">永远需要<br>完整 briefing 的陌生人</div>
+            </div>
+            <div class="contrast-card a4">
+                <div class="contrast-lbl">Cursor</div>
+                <div class="contrast-val">越来越默契的搭档<br>持续复利的飞轮</div>
+            </div>
+            <div class="detail-ghost ghost-num" aria-hidden="true">03</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 9 — FRAMEWORK: 上中下三策
+     ======================================================== -->
+<section class="slide" id="s9">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">09</div>
+    <div class="framework">
+        <div class="fw-head">
+            <p class="label a1">落地框架</p>
+            <h2 class="slide-h2 a2">上中下三策</h2>
+        </div>
+        <div class="fw-grid">
+            <div class="fw-card low a3">
+                <div class="fw-cn">下</div>
+                <div class="fw-name">信息消失</div>
+                <div class="fw-desc">让信息消失。人看不到，AI 也看不到。每次从零开始，无法积累。</div>
+            </div>
+            <div class="fw-card mid a4">
+                <div class="fw-cn">中</div>
+                <div class="fw-name">人友好，AI 不友好</div>
+                <div class="fw-desc">记录成人能看的形式（Google Doc / Confluence）。增加 visibility，但 AI 无法直接消费。</div>
+            </div>
+            <div class="fw-card top a5">
+                <div class="fw-cn">上</div>
+                <div class="fw-name">AI-First，再给人看</div>
+                <div class="fw-desc">先以 AI 能消费的格式存在（<code>.md</code> 文件），AI 完成主要工作，最后再转成人类可读版本。</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 10 — PRACTICE STEPS 1 & 2
+     ======================================================== -->
+<section class="slide" id="s10">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">10</div>
+    <div class="practice">
+        <div class="prac-head">
+            <p class="label a1">实战演示 · 步骤一 &amp; 二</p>
+            <h2 class="slide-h2 a2">开会 + 分析数据</h2>
+        </div>
+        <div class="prac-grid">
+            <div class="prac-card a3">
+                <div class="step-n">01</div>
+                <div class="step-title">开会</div>
+                <p class="step-body">用 Zoom AI Companion 等工具自动转录，存成 <code>.md</code> 文件放到 <code>meeting_notes/</code> 目录下。</p>
+                <div class="step-hl">⏱ 时间成本几乎为零，但 AI 从此可以直接引用会议里的每一个细节。</div>
+            </div>
+            <div class="prac-card a4">
+                <div class="step-n">02</div>
+                <div class="step-title">分析数据</div>
+                <p class="step-body">建一个 <code>analysis_notes.md</code>，把每个失败 case 的链接、原因、观察都记进去。</p>
+                <div class="step-hl">💡 上策实际花的时间和中策差不多——<code>.md</code> 比 Confluence 排版简单得多，还可以让 AI 帮你整理。</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 11 — PRACTICE STEPS 3 & 4
+     ======================================================== -->
+<section class="slide" id="s11">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">11</div>
+    <div class="practice">
+        <div class="prac-head">
+            <p class="label a1">实战演示 · 步骤三 &amp; 四</p>
+            <h2 class="slide-h2 a2">写代码 + 写文档</h2>
+        </div>
+        <div class="prac-grid">
+            <div class="prac-card a3">
+                <div class="step-n">03</div>
+                <div class="step-title">写代码改进算法</div>
+                <p class="step-body">在 Cursor 里 <code>@</code> 会议记录，再 <code>@</code> 分析笔记，告诉 AI：根据这些信息设计方案并实现，验证失败 case 是否修复。</p>
+                <div class="step-hl">🎯 关键：给 AI 明确的 <strong>success criteria</strong>，AI 就可以自己跑完设计→实现→验证的完整循环。</div>
+            </div>
+            <div class="prac-card a4">
+                <div class="step-n">04</div>
+                <div class="step-title">写文档 &amp; Presentation</div>
+                <p class="step-body">直接让 AI 根据文件夹里的内容生成技术文档，再贴到 Confluence。</p>
+                <div class="step-hl">🔄 顺序是关键：先在 Cursor 让 AI 生成 → 再复制到 Confluence。<strong>先 AI，后人。</strong></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 12 — THE FUNDAMENTAL SHIFT
+     ======================================================== -->
+<section class="slide" id="s12">
+    <div class="ghost-num" style="position:absolute;top:var(--pad);left:var(--pad)" aria-hidden="true">12</div>
+    <div class="shift">
+        <div class="shift-before">
+            <p class="shift-lbl a2">传统工作流</p>
+            <h3 class="shift-h3 a3">人是执行者<br>AI 是辅助</h3>
+            <ul class="shift-list a4">
+                <li class="shift-item">让 AI <em>帮我</em>写代码</li>
+                <li class="shift-item">人工传递上下文</li>
+                <li class="shift-item">人肉驱动反馈循环</li>
+                <li class="shift-item">信息割裂，低效</li>
+            </ul>
+        </div>
+        <div class="shift-after">
+            <p class="shift-lbl o a2">新范式</p>
+            <h3 class="shift-h3 a3">AI 是执行者<br>人定方向 &amp; 标准</h3>
+            <ul class="shift-list a4">
+                <li class="shift-item">让 AI <em>帮我解决问题</em></li>
+                <li class="shift-item">上下文自动打通</li>
+                <li class="shift-item">AI 自动闭环</li>
+                <li class="shift-item">你的价值：<strong>判断力与方向</strong></li>
+            </ul>
+        </div>
+        <div class="shift-arrow-wrap a1" aria-hidden="true">→</div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     SLIDE 13 — CTA
+     ======================================================== -->
+<section class="slide" id="s13">
+    <div class="cta">
+        <div class="cta-bg" aria-hidden="true">START</div>
+        <h2 class="cta-h2 a1">今天只做一件事</h2>
+        <p class="cta-body a2">找一个正在进行的项目，建一个文件夹，花半小时把文档、笔记、会议记录全部放进去。然后强令自己打开 Cursor，从这里开始你跟 AI 的下一次对话。</p>
+        <div class="cta-btn a3">改变从这一刻开始</div>
+    </div>
+</section>
+
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const dots   = document.querySelectorAll('.nav-dot');
+    let cur = 0;
+
+    function activate(idx) {
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        cur = idx;
+    }
+
+    function goTo(idx) {
+        idx = Math.max(0, Math.min(slides.length - 1, idx));
+        slides[idx].scrollIntoView({ behavior: 'smooth' });
+        activate(idx);
+    }
+
+    /* IntersectionObserver keeps dots in sync when scrolling */
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+                activate(Array.from(slides).indexOf(e.target));
+            }
+        });
+    }, { threshold: 0.5 });
+
+    slides.forEach(s => io.observe(s));
+
+    /* Keyboard */
+    document.addEventListener('keydown', e => {
+        if (['ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); goTo(cur + 1); }
+        if (['ArrowUp','PageUp'].includes(e.key))         { e.preventDefault(); goTo(cur - 1); }
+        if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+        if (e.key === 'End')  { e.preventDefault(); goTo(slides.length - 1); }
+    });
+
+    /* Wheel (throttled) */
+    let wheelLock = false;
+    document.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (wheelLock) return;
+        wheelLock = true;
+        setTimeout(() => { wheelLock = false; }, 850);
+        goTo(cur + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
+
+    /* Touch swipe */
+    let ty0 = 0;
+    document.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend',   e => {
+        const dy = ty0 - e.changedTouches[0].clientY;
+        if (Math.abs(dy) > 45) goTo(cur + (dy > 0 ? 1 : -1));
+    }, { passive: true });
+
+    activate(0);
+</script>
+</body>
+</html>
